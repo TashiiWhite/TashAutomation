@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0e0f" />
+<title>SCOREBOARD — Automation Side Hustle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0e0f; --surface:#16181a; --surface2:#1d2023; --surface3:#24282d;
+  --border:#2a2e33; --border2:#3a4047;
+  --text:#e8e6e2; --dim:#8a8f96; --faint:#5b6168;
+  --amber:#ffb627; --amber-d:#c98a14;
+  --green:#4ec07a; --red:#e5564b; --blue:#5aa9e6;
+  --mono:'Space Mono',ui-monospace,monospace;
+  --sans:'Archivo',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{
+  min-height:100dvh; padding-bottom:env(safe-area-inset-bottom);
+  background-image:radial-gradient(circle at 1px 1px, #ffffff05 1px, transparent 0);
+  background-size:22px 22px;
+}
+a{color:var(--amber)}
+.app{max-width:560px;margin:0 auto;padding:0 0 96px;min-height:100dvh}
+
+header{
+  position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d0e0f 70%,#0d0e0fcc);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--border);
+  padding:calc(14px + env(safe-area-inset-top)) 18px 12px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .dot{width:9px;height:9px;border-radius:2px;background:var(--amber);box-shadow:0 0 12px var(--amber)}
+.brand h1{font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.brand .sub{font-family:var(--mono);font-size:10px;color:var(--faint);margin-left:auto;letter-spacing:.05em}
+.northstar{margin-top:9px;font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--dim)}
+.northstar b{color:var(--amber);font-weight:700}
+
+.statusbar{display:flex;gap:8px;margin-top:11px}
+.chip{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 9px;text-align:center}
+.chip .k{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.chip .v{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--text);margin-top:2px}
+.chip .v.amber{color:var(--amber)} .chip .v.green{color:var(--green)} .chip .v.red{color:var(--red)}
+
+main{padding:16px 16px 0}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.viewhead{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;margin:4px 0 12px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:13px}
+.card h2{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.card h2 .tag{margin-left:auto;font-family:var(--mono);font-size:9px;font-weight:400;letter-spacing:.08em;color:var(--faint);text-transform:none}
+.card .lead{color:var(--dim);font-size:13px;line-height:1.55;margin-top:8px}
+.hr{height:1px;background:var(--border);margin:13px 0}
+
+.onetask label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;margin-bottom:7px}
+.onetask .row{display:flex;gap:8px;align-items:stretch}
+.onetask input[type=text]{flex:1}
+input,textarea,select{
+  width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);font-family:var(--sans);font-size:14px;padding:11px 12px;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--amber)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+textarea{resize:vertical;min-height:44px;line-height:1.45}
+
+.btn{border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-family:var(--sans);
+  font-weight:700;font-size:13px;padding:11px 15px;border-radius:8px;cursor:pointer;transition:.12s}
+.btn:active{transform:scale(.97)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#1a1300}
+.btn.ghost{background:transparent;color:var(--dim)}
+.btn.sm{padding:8px 11px;font-size:12px}
+.btn.block{width:100%}
+.btn.green{background:var(--green);border-color:var(--green);color:#04210f}
+
+.floor{display:flex;align-items:center;gap:12px;padding:13px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;transition:.15s}
+.floor.on{border-color:var(--green);background:linear-gradient(90deg,#4ec07a18,transparent)}
+.floor .box{width:26px;height:26px;border-radius:7px;border:2px solid var(--border2);display:grid;place-items:center;flex-shrink:0;transition:.15s;font-weight:900}
+.floor.on .box{border-color:var(--green);background:var(--green);color:#04210f}
+.floor .txt{font-size:13px;font-weight:700}
+.floor .sub{font-size:11px;color:var(--dim);margin-top:2px;font-weight:400}
+
+.logrow{display:flex;gap:9px;margin-top:11px}
+.logrow .f{flex:1}
+.logrow .f label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-bottom:5px}
+.logrow input{text-align:center;font-family:var(--mono);font-weight:700;padding:10px 6px}
+
+.nudge{margin-top:12px;border-left:3px solid var(--amber);background:#ffb6270d;padding:10px 12px;border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.5;color:var(--text)}
+.nudge.red{border-color:var(--red);background:#e5564b0d}
+.nudge.green{border-color:var(--green);background:#4ec07a0d}
+.nudge b{color:var(--amber)} .nudge.red b{color:var(--red)} .nudge.green b{color:var(--green)}
+
+.loglist{margin-top:6px}
+.logitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.logitem:last-child{border-bottom:0}
+.logitem .d{font-family:var(--mono);font-size:11px;color:var(--dim);width:62px;flex-shrink:0}
+.logitem .meta{font-family:var(--mono);font-size:11px;color:var(--text)}
+.logitem .meta span{color:var(--faint)}
+.logitem .sh{font-size:12px;color:var(--dim);margin-left:auto;text-align:right;max-width:55%}
+.logitem .pip{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.empty{color:var(--faint);font-size:12.5px;font-family:var(--mono);text-align:center;padding:14px 0}
+
+.phase{border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;background:var(--surface)}
+.phase.current{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset, 0 6px 24px #ffb62712}
+.phase .ph-head{display:flex;align-items:center;gap:11px;padding:14px 15px;cursor:pointer;user-select:none}
+.phase .ph-num{font-family:var(--mono);font-size:11px;font-weight:700;color:#1a1300;background:var(--dim);padding:3px 7px;border-radius:5px;flex-shrink:0}
+.phase.current .ph-num{background:var(--amber)}
+.phase .ph-title{font-size:13.5px;font-weight:800;letter-spacing:.02em}
+.phase .ph-weeks{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:1px}
+.phase .ph-pct{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--dim);flex-shrink:0}
+.phase .chev{transition:.2s;color:var(--faint);flex-shrink:0}
+.phase.open .chev{transform:rotate(90deg)}
+.pbar{height:3px;background:var(--surface3)}
+.pbar i{display:block;height:100%;background:var(--amber);transition:.4s width}
+.ph-body{display:none;padding:4px 15px 15px}
+.phase.open .ph-body{display:block}
+.ph-section{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin:14px 0 8px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.check .cb{width:20px;height:20px;border-radius:6px;border:2px solid var(--border2);flex-shrink:0;display:grid;place-items:center;margin-top:1px;transition:.12s;font-size:12px;font-weight:900}
+.check.done .cb{background:var(--green);border-color:var(--green);color:#04210f}
+.check .ct{font-size:13px;line-height:1.45;color:var(--text)}
+.check.done .ct{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--faint)}
+.warn{font-size:11.5px;line-height:1.5;color:var(--dim);background:var(--surface2);border-radius:8px;padding:9px 11px;margin-top:8px;border:1px solid var(--border)}
+.warn b{color:var(--amber)}
+.gate{margin-top:14px;border:1px dashed var(--border2);border-radius:9px;padding:12px;background:var(--surface2)}
+.gate .gh{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.gate .gh .st{margin-left:auto;font-weight:700;padding:2px 8px;border-radius:5px;font-size:9px}
+.gate .gh .st.met{background:var(--green);color:#04210f}
+.gate .gh .st.lock{background:var(--surface3);color:var(--dim)}
+.gate .gt{font-size:12.5px;line-height:1.5;color:var(--text);margin-top:7px}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:14px}
+.tile .tk{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.tile .tv{font-family:var(--mono);font-size:28px;font-weight:700;margin-top:5px;line-height:1}
+.tile.span{grid-column:1/-1}
+.tile .tv.amber{color:var(--amber)} .tile .tv.green{color:var(--green)}
+.stepper{display:flex;align-items:center;gap:0;margin-top:9px}
+.stepper button{width:34px;height:34px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:18px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.stepper button:first-child{border-radius:7px 0 0 7px}
+.stepper button:last-child{border-radius:0 7px 7px 0}
+.stepper button:active{background:var(--surface3)}
+.stepper .sv{flex:1;text-align:center;font-family:var(--mono);font-weight:700;font-size:16px;border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);height:34px;line-height:34px;background:var(--surface2)}
+
+.chart{display:flex;align-items:flex-end;gap:5px;height:84px;margin-top:6px;padding-top:6px}
+.chart .bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chart .bar{width:100%;background:var(--amber);border-radius:3px 3px 0 0;min-height:2px;transition:.4s height;opacity:.85}
+.chart .bl{font-family:var(--mono);font-size:8px;color:var(--faint)}
+
+.review-q{margin-bottom:11px}
+.review-q label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px}
+.review-q .hint{color:var(--faint);font-weight:400;font-family:var(--mono);font-size:10px}
+
+.verdict{border-radius:9px;padding:12px;margin-top:8px;font-size:13px;line-height:1.5}
+.verdict.good{background:#4ec07a14;border:1px solid #4ec07a55;color:var(--green)}
+.verdict.bad{background:#e5564b14;border:1px solid #e5564b55;color:var(--red)}
+.verdict b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+
+.wrev{border:1px solid var(--border);border-radius:9px;padding:11px;margin-bottom:9px;background:var(--surface)}
+.wrev .wh{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px}
+.wrev .wh .dot{width:7px;height:7px;border-radius:50%}
+.wrev .wh .wk{color:var(--dim)}
+.wrev .wh .vd{margin-left:auto;font-weight:700;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+.wrev .wstats{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:7px}
+.wrev .wfocus{font-size:12px;color:var(--text);margin-top:6px}
+.wrev .wfocus span{color:var(--faint)}
+
+.pb-tbl{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.pb-tbl .r{display:grid;grid-template-columns:40% 60%;border-bottom:1px solid var(--border)}
+.pb-tbl .r:last-child{border-bottom:0}
+.pb-tbl .r:nth-child(even){background:var(--surface2)}
+.pb-tbl .c{padding:10px 12px;font-size:12px;line-height:1.45}
+.pb-tbl .c.h{font-weight:700;color:var(--text);border-right:1px solid var(--border)}
+.pb-tbl .c.b{color:var(--dim)}
+.ranklist{counter-reset:r}
+.ranklist li{list-style:none;display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.45;color:var(--dim)}
+.ranklist li:last-child{border-bottom:0}
+.ranklist li::before{counter-increment:r;content:counter(r);font-family:var(--mono);font-weight:700;color:var(--amber);flex-shrink:0;width:18px}
+.ranklist li b{color:var(--text)}
+.flaglist li{list-style:none;display:flex;gap:9px;padding:8px 0;font-size:12.5px;line-height:1.45;color:var(--dim);border-bottom:1px solid var(--border)}
+.flaglist li:last-child{border-bottom:0}
+.flaglist li::before{content:"\2691";color:var(--red);flex-shrink:0}
+.sched{display:flex;flex-direction:column;gap:7px}
+.sched .row{display:flex;gap:10px;align-items:baseline;font-size:12.5px}
+.sched .day{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--amber);width:62px;flex-shrink:0}
+.sched .what{color:var(--dim);line-height:1.4}
+.floorbox{border:1px solid var(--green);border-radius:9px;padding:11px;background:#4ec07a0d;margin-top:11px;font-size:12.5px;line-height:1.5}
+.floorbox b{color:var(--green);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+
+nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#101214f2;backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);display:flex;max-width:560px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--faint);padding:11px 4px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.12s}
+nav button.active{color:var(--amber)}
+nav button svg{width:21px;height:21px}
+nav button span{font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-transform:uppercase}
+nav button.active span{font-weight:700}
+
+.modal{position:fixed;inset:0;z-index:60;background:#000a;backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--border);border-radius:16px 16px 0 0;width:100%;max-width:560px;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}
+.sheet h3{font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.sheet p{font-size:12.5px;color:var(--dim);line-height:1.5;margin-bottom:14px}
+.sheet .grabber{width:38px;height:4px;background:var(--border2);border-radius:3px;margin:0 auto 16px}
+.menu-item{display:flex;flex-direction:column;width:100%;text-align:left;padding:13px 4px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer}
+.menu-item:last-child{border-bottom:0}
+.menu-item .mi-sub{font-size:11px;color:var(--faint);font-weight:400;margin-top:2px}
+.menu-item.danger{color:var(--red)}
+.cog{position:absolute;top:calc(14px + env(safe-area-inset-top));right:18px;background:none;border:0;color:var(--dim);cursor:pointer;padding:4px}
+.cog svg{width:18px;height:18px;display:block}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface3);border:1px solid var(--border2);color:var(--text);font-size:12.5px;font-weight:600;padding:10px 16px;border-radius:8px;z-index:80;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="cog" id="cog" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <div class="brand"><span class="dot"></span><h1>Scoreboard</h1><span class="sub" id="hdate"></span></div>
+    <div class="northstar">One niche. Ship for your cousin <b>now</b>. Daily outreach. Sell the same system to the next one. <b>Tell the truth on the scoreboard.</b></div>
+    <div class="statusbar">
+      <div class="chip"><div class="k">Day</div><div class="v" id="st-day">&mdash;</div></div>
+      <div class="chip"><div class="k">Week</div><div class="v amber" id="st-week">&mdash;</div></div>
+      <div class="chip"><div class="k">Phase</div><div class="v" id="st-phase">&mdash;</div></div>
+      <div class="chip"><div class="k">Streak</div><div class="v green" id="st-streak">0</div></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="view-today">
+      <div class="viewhead" id="today-label">Today</div>
+
+      <div class="card onetask">
+        <label>Tomorrow's ONE task &rarr; so you never face a blank page</label>
+        <div class="row">
+          <input type="text" id="onetask" placeholder="e.g. Text cousin to lock scope call" />
+          <button class="btn amber sm" id="onetask-save">Set</button>
+        </div>
+        <div id="onetask-display"></div>
+      </div>
+
+      <div class="card">
+        <h2>The Floor <span class="tag">non-negotiable</span></h2>
+        <div class="floor" id="floor-toggle" style="margin-top:11px">
+          <div class="box" id="floor-box">&#10003;</div>
+          <div><div class="txt">Did 20&ndash;30 min of outreach today</div><div class="sub">The one metric that moves money. Tap when done.</div></div>
+        </div>
+
+        <div class="logrow">
+          <div class="f"><label>Outreach msgs</label><input type="number" id="in-out" inputmode="numeric" placeholder="0" min="0"/></div>
+          <div class="f"><label>Build min</label><input type="number" id="in-build" inputmode="numeric" placeholder="0" min="0"/></div>
+        </div>
+        <div style="margin-top:9px">
+          <label style="display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-bottom:5px">Shipped (a real thing &mdash; not lessons watched)</label>
+          <input type="text" id="in-ship" placeholder="What did you finish today?" />
+        </div>
+        <button class="btn amber block" id="log-save" style="margin-top:11px">Log today</button>
+        <div id="today-nudge"></div>
+      </div>
+
+      <div class="card">
+        <h2>Recent log <span class="tag" id="log-count"></span></h2>
+        <div class="loglist" id="loglist"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-roadmap">
+      <div class="viewhead">90-Day Roadmap &middot; cousin-first</div>
+      <div id="roadmap"></div>
+    </section>
+
+    <section class="view" id="view-score">
+      <div class="viewhead">Scoreboard &middot; track only what's real</div>
+
+      <div class="tiles" style="margin-bottom:13px">
+        <div class="tile"><div class="tk">Conversations</div><div class="tv amber" id="sc-conv">0</div></div>
+        <div class="tile"><div class="tk">Discovery calls</div><div class="tv" id="sc-calls">0</div></div>
+        <div class="tile"><div class="tk">Problems found</div><div class="tv" id="sc-prob">0</div></div>
+        <div class="tile"><div class="tk">Paid pilots</div><div class="tv green" id="sc-pilots">0</div></div>
+        <div class="tile span"><div class="tk">Recurring revenue / mo (CAD)</div><div class="tv green" id="sc-mrr">$0</div>
+          <div class="stepper"><button data-mrr="-50">&minus;</button><div class="sv" id="mrr-sv">$0</div><button data-mrr="50">+</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Conversations / week</h2>
+        <div class="chart" id="chart"></div>
+      </div>
+
+      <div class="card">
+        <h2>Weekly review <span class="tag">run every Sunday</span></h2>
+        <div class="review-q"><label>1. Conversations started <span class="hint">(problem-holders)</span></label><input type="number" id="r-conv" inputmode="numeric" placeholder="0" min="0"/></div>
+        <div class="review-q"><label>2. Discovery calls completed</label><input type="number" id="r-calls" inputmode="numeric" placeholder="0" min="0"/></div>
+        <div class="review-q"><label>3. Problems identified</label><input type="number" id="r-prob" inputmode="numeric" placeholder="0" min="0"/></div>
+        <div class="review-q"><label>4. Things shipped <span class="hint">(real artifacts, not lessons)</span></label><input type="text" id="r-ship" placeholder="What got finished?"/></div>
+        <div class="review-q"><label>5. Revenue this week <span class="hint">(CAD)</span></label><input type="number" id="r-rev" inputmode="numeric" placeholder="0" min="0"/></div>
+        <div class="review-q"><label>6. Next week's #1 focus</label><input type="text" id="r-focus" placeholder="The single most important thing"/></div>
+        <button class="btn amber block" id="review-save">Save review + get verdict</button>
+        <div id="review-verdict"></div>
+      </div>
+
+      <div class="card">
+        <h2>Review history</h2>
+        <div id="revlist"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-play">
+      <div class="viewhead">Playbook &middot; the standing systems</div>
+
+      <div class="card">
+        <h2>Minimum effective dose</h2>
+        <div class="floorbox"><b>The floor &mdash; hit every week</b><br>Mon&ndash;Fri: 20&ndash;30 min outreach daily. One protected weekend deep block (~3 hrs) to build / case-study / targeted learning. Everything above is bonus. Streak &gt; intensity.</div>
+      </div>
+
+      <div class="card">
+        <h2>Friction-removal playbook</h2>
+        <div class="pb-tbl" id="friction"></div>
+      </div>
+
+      <div class="card">
+        <h2>Your real week <span class="tag">~8&ndash;12 hrs</span></h2>
+        <div class="sched" id="sched"></div>
+      </div>
+
+      <div class="card">
+        <h2>Biggest traps <span class="tag">ranked by likelihood</span></h2>
+        <ul class="ranklist" id="traps"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Red flags <span class="tag">call them out instantly</span></h2>
+        <ul class="flaglist" id="flags"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Rules of the game</h2>
+        <ul class="flaglist" id="rules" style="list-style:none"></ul>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Today</span></button>
+    <button data-view="roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h12"/></svg><span>Roadmap</span></button>
+    <button data-view="score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Score</span></button>
+    <button data-view="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Playbook</span></button>
+  </nav>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet" id="sheet">
+    <div class="grabber"></div>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var K = {
+  start:'mash_start', logs:'mash_logs', task:'mash_task', road:'mash_road',
+  reviews:'mash_reviews', mrr:'mash_mrr', pilots:'mash_pilots'
+};
+var S = {
+  get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function fmtShort(iso){ var d=new Date(iso+'T00:00:00');return d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}); }
+
+var ROADMAP = [
+  {id:'w0',num:'W0',title:'Setup',weeks:'this weekend \u00b7 ~2 hrs',phase:0,
+   items:[
+     {id:'w0-1',t:'Lock the decision \u2014 niche = local mobile/auto service; cousin = "Project Zero". Write it at the top.'},
+     {id:'w0-2',t:"Build the simple tracker (this is it \u2014 don't build more)."},
+     {id:'w0-3',t:'Set the daily outreach slot. Recurring calendar block. Decide once.'},
+     {id:'w0-4',t:'Bookmark free tools + free learning in one place.'},
+     {id:'w0-5',t:'Build the warm list \u2014 target 30 names.'}
+   ],
+   warn:'Week 0 is the <b>only</b> setup week. If you\'re "setting up" in Week 3, you\'re hiding from outreach.'},
+
+  {id:'p1',num:'P1',title:"Ship the cousin's system + gather intel",weeks:'Weeks 1\u20134',phase:1,
+   sections:[
+     {h:'Build \u2014 "Get Found & Get Booked" (in order)',items:[
+       {id:'p1-1',t:'Scope call (30 min). Write scope in 5 bullets and lock it \u2014 in writing, even with family.'},
+       {id:'p1-2',t:'One-page mobile-first site: hero, big CTA, services + pricing, trust, service area, click-to-call.'},
+       {id:'p1-3',t:'Online booking: name, phone, address, vehicle, tire size, preferred time.'},
+       {id:'p1-4',t:'Missed-call text-back + instant lead notification. THE killer feature for a one-man crew.'},
+       {id:'p1-5',t:'Follow-ups: confirmation + reminder + review-request text. Set up Google Business Profile.'},
+       {id:'p1-6',t:"Go live + test end-to-end. Don't hand over until you've tested every text."},
+       {id:'p1-7',t:'Measure baseline before + result after 2\u20133 weeks. That number is your whole marketing engine.'},
+       {id:'p1-8',t:'Ads \u2014 only after the funnel converts. Start free first.'},
+       {id:'p1-9',t:'Charge him a founding rate. Get testimonial + before/after numbers + permission, in writing.'}
+     ]},
+     {h:'Targets',items:[
+       {id:'p1-t1',t:'Cousin system live by end of Week 3 (push for 2.5).'},
+       {id:'p1-t2',t:'20\u201330 intelligence conversations by end of Week 4 (5\u20138/week).'},
+       {id:'p1-t3',t:'Daily outreach hit 4 weeks straight.'}
+     ]}
+   ],
+   warn:'No website rabbit hole \u2014 "good enough and live" beats "perfect and unlaunched." Tool-shopping is procrastination with a spreadsheet. Stack is locked: GHL \u2192 Make \u2192 (n8n later).',
+   gate:{need:['p1-1','p1-6','p1-t2','p1-t3'],t:'Cousin\'s system live + 20+ conversations + daily habit held 4 weeks. Miss the habit? No paid community fixes that \u2014 fix the habit first.'}},
+
+  {id:'p2',num:'P2',title:'Case study + first paid pilot',weeks:'Weeks 5\u20138',phase:2,
+   sections:[
+     {h:'Do',items:[
+       {id:'p2-1',t:'Document the cousin case study \u2014 before/after, screenshots. Your #1 sales asset.'},
+       {id:'p2-2',t:'Productize the offer: name it, fix the scope, set price ($500\u20131,000 setup + $200\u2013400/mo).'},
+       {id:'p2-3',t:'Shift outreach from intel to soft-sell. Lead with the cousin\'s result, not features.'},
+       {id:'p2-4',t:'Book discovery calls + run a paid pilot. Fixed scope: $500 / $1,000 / $1,500.'}
+     ]},
+     {h:'Targets',items:[
+       {id:'p2-t1',t:'Cousin case study documented by end of Week 5.'},
+       {id:'p2-t2',t:'3\u20135 discovery calls in this window.'},
+       {id:'p2-t3',t:'1 paid pilot signed by end of Week 8 (or verbal yes + start date).'}
+     ]}
+   ],
+   warn:"Don't undercharge to zero \u2014 free clients don't value the work or refer. Don't over-build the pilot. Charging the first time feels scary; do it anyway.",
+   gate:{need:['p2-t1','p2-t3'],t:'Documented case study + 1 paid pilot (or 3+ discovery calls with a verbal yes).'}},
+
+  {id:'p3',num:'P3',title:'Make it repeatable \u00b7 get client #2',weeks:'Weeks 9\u201312',phase:3,
+   sections:[
+     {h:'Do',items:[
+       {id:'p3-1',t:'Deliver the paid pilot. Ask for a testimonial AND a referral.'},
+       {id:'p3-2',t:'Systematize: onboarding checklist + GHL snapshot so each client takes less time.'},
+       {id:'p3-3',t:'Keep outreach going. Target client #2 in the same niche.'}
+     ]},
+     {h:'Targets',items:[
+       {id:'p3-t1',t:'Pilot delivered + testimonial collected.'},
+       {id:'p3-t2',t:'Client #2 signed or in strong pipeline by Week 12.'},
+       {id:'p3-t3',t:'Reusable onboarding/template done \u2014 onboarding time measurably lower.'},
+       {id:'p3-t4',t:'12 straight weeks of outreach. The routine is now real.'}
+     ]}
+   ],
+   warn:'90-DAY DECISION POINT \u2014 pick ONE, not both: scale local (Maker School earns its keep) OR open the v2.0 manufacturing lane from strength.',
+   gate:{need:['p3-t1','p3-t2','p3-t4'],t:'Cousin live + at least one external paying pilot + two case studies. Then decide your next gear from proof.'}}
+];
+
+var FRICTION = [
+  ['Deciding what to do tonight',"Write tomorrow's ONE task in one sentence. Activation energy \u2192 near zero."],
+  ['Blank-page outreach','Pre-write templates once. Weekdays = paste + send.'],
+  ['"Will I work tonight?"','Habit-stack the 20-min block onto an existing anchor. Same time, same place, daily.'],
+  ['Tool overwhelm','Stack is locked: GHL \u2192 Make \u2192 (n8n later). No new tools until revenue.'],
+  ['Weekend block evaporates','Calendar it as a fixed recurring event. Protect it like a work shift.'],
+  ['"Will anyone say yes?"',"The cousin already answered. That's why he's gold."],
+  ['Startup friction',"End every session by writing the next session's first task. Two-minute start rule."],
+  ['Reinventing each build',"Duplicate, don't reinvent \u2014 every client build starts from the cousin template."],
+  ['Losing momentum','Report your weekly number every Sunday. External eyes beat willpower.']
+];
+var SCHED = [
+  ['Mon/Tue/Thu','Gym. 20\u201330 min outreach (post-park or AM) + optional 30\u201345 min light build.'],
+  ['Wed',"No gym \u2014 biggest weeknight. ~1.5\u20132 hrs. Don't martyr it."],
+  ['Fri',"Pilates AM. Rest / social. Don't force it."],
+  ['Sat','ANCHOR 3-hr deep block. Non-negotiable. Build / portfolio / learning.'],
+  ['Sun','20\u201330 min planning + batch templates, plus 1\u20132 hrs work + weekly review.']
+];
+var TRAPS = [
+  '<b>Course / community addiction</b> \u2014 paying or watching instead of shipping. Your #1 historical killer.',
+  '<b>Cousin project balloons</b> \u2014 perfecting 3 months instead of shipping v1 in 3 weeks.',
+  '<b>Tool-shopping</b> \u2014 GHL vs Make vs n8n vs shiny thing. You picked. Stop.',
+  '<b>Building cool automations no one asked for</b> \u2014 in acquisition, this is theater.',
+  '<b>Family-client scope creep</b> \u2014 no written scope = infinite free tech support.',
+  "<b>Spending the cousin's ad budget</b> before the funnel converts.",
+  '<b>Project diffusion</b> \u2014 condo, job-switch, DataCamp eating your evenings. Demote them.',
+  '<b>Romanticizing the escape</b> \u2014 expecting fast income. Play the 18\u201324 month game.',
+  '<b>Quitting at the first slow patch</b> \u2014 the pattern across all four prior ventures. Push through.'
+];
+var FLAGS = [
+  'Redesigning logo / brand / website before a client.',
+  '"I found a better niche" without a paying client in the current one.',
+  'Taking another course / community while not doing outreach.',
+  'Built a tracker / dashboard / automation for your own business instead of client work.',
+  "A week that's all input and zero output.",
+  'Any new side project competing with the one focus.'
+];
+var RULES = [
+  'Track only: conversations \u00b7 discovery calls \u00b7 problems identified \u00b7 paid pilots \u00b7 recurring revenue.',
+  'NOT progress: videos watched, courses, fun automations, communities, branding. (Building for a real client DOES count.)',
+  'Floor is sacred \u2014 Mon\u2013Fri 20\u201330 min outreach + one weekend deep block. Hit it even on bad weeks.',
+  'One niche. One client at a time until delivered. No new projects until a paying client.',
+  'Build the thing people complain about \u2014 not the thing you think is cool.',
+  'Learn only what you need to ship the next deliverable. Time-box it.'
+];
+
+var logs = S.get(K.logs, []);
+var roadChecks = S.get(K.road, {});
+var reviews = S.get(K.reviews, []);
+var mrr = S.get(K.mrr, 0);
+var pilots = S.get(K.pilots, 0);
+
+function ensureStart(){
+  var s = S.get(K.start, null);
+  if(!s){ s = todayISO(); S.set(K.start, s); }
+  return s;
+}
+function dayInfo(){
+  var start = ensureStart();
+  var ms = new Date(todayISO()+'T00:00:00') - new Date(start+'T00:00:00');
+  var dayNum = Math.floor(ms/86400000)+1;
+  var week = dayNum<1 ? 0 : Math.floor((dayNum-1)/7)+1;
+  var phase, ph;
+  if(dayNum<1){phase='Setup';ph=0;}
+  else if(week<=4){phase='1';ph=1;}
+  else if(week<=8){phase='2';ph=2;}
+  else if(week<=12){phase='3';ph=3;}
+  else {phase='90+';ph=4;}
+  return {dayNum:Math.max(dayNum,0),week:week,phase:phase,ph:ph};
+}
+function streak(){
+  var byDate={}; logs.forEach(function(l){byDate[l.date]=l;});
+  var s=0; var d=new Date();
+  var todayKey=todayISO();
+  if(!(byDate[todayKey] && byDate[todayKey].floor)) d.setDate(d.getDate()-1);
+  for(var i=0;i<400;i++){
+    var dow=d.getDay();
+    var key=d.toISOString().slice(0,10);
+    if(dow===0||dow===6){ d.setDate(d.getDate()-1); continue; }
+    if(byDate[key] && byDate[key].floor){ s++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return s;
+}
+
+function renderStatus(){
+  var di=dayInfo();
+  document.getElementById('hdate').textContent = new Date().toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('st-day').textContent = di.dayNum||'\u2014';
+  document.getElementById('st-week').textContent = di.week||'0';
+  document.getElementById('st-phase').textContent = di.phase;
+  document.getElementById('st-streak').textContent = streak();
+  document.getElementById('today-label').textContent =
+    di.ph===0 ? 'Today \u00b7 Setup week' : 'Today \u00b7 Week '+di.week+' \u00b7 Phase '+di.phase;
+}
+
+function todayLog(){ for(var i=0;i<logs.length;i++){ if(logs[i].date===todayISO()) return logs[i]; } return null; }
+function renderToday(){
+  var t=todayLog();
+  document.getElementById('floor-toggle').classList.toggle('on', !!(t&&t.floor));
+  document.getElementById('in-out').value = (t&&t.outreach!=null) ? t.outreach : '';
+  document.getElementById('in-build').value = (t&&t.build!=null) ? t.build : '';
+  document.getElementById('in-ship').value = (t&&t.ship) || '';
+
+  var task=S.get(K.task,null);
+  var disp=document.getElementById('onetask-display');
+  if(task&&task.text){
+    var done=task.done;
+    disp.innerHTML='<div class="floor '+(done?'on':'')+'" id="task-done" style="margin-top:11px">'+
+      '<div class="box">'+(done?'\u2713':'')+'</div><div><div class="txt" style="'+(done?'text-decoration:line-through;color:var(--dim)':'')+'">'+esc(task.text)+'</div><div class="sub">'+(done?'Done.':'Tap when shipped')+'</div></div></div>';
+    document.getElementById('task-done').onclick=function(){task.done=!task.done;S.set(K.task,task);renderToday();};
+  } else disp.innerHTML='';
+
+  var n=document.getElementById('today-nudge');
+  var dow=new Date().getDay();
+  if(t&&t.floor){ n.className='nudge green'; n.innerHTML='<b>Floor hit.</b> Streak is '+streak()+'. That\'s the whole game \u2014 show up tomorrow.'; }
+  else if(dow===0||dow===6){ n.className='nudge'; n.innerHTML='Weekend. The floor is weekday outreach \u2014 today, protect the 3-hr deep block instead.'; }
+  else if(t&&(t.build>0)&&!t.floor){ n.className='nudge red'; n.innerHTML='<b>Building \u2260 progress.</b> You logged build minutes but no outreach. The metric that moves money is conversations. Send a few messages.'; }
+  else { n.className='nudge'; n.innerHTML='Floor not hit yet today. <b>20\u201330 min of outreach</b> is the needle-mover. Everything else is optional.'; }
+
+  var list=document.getElementById('loglist');
+  var recent=logs.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,8);
+  document.getElementById('log-count').textContent=logs.length?logs.length+' days':'';
+  if(!recent.length){ list.innerHTML='<div class="empty">No entries yet. Log today.</div>'; return; }
+  list.innerHTML=recent.map(function(l){
+    return '<div class="logitem"><span class="pip" style="background:'+(l.floor?'var(--green)':'var(--border2)')+'"></span>'+
+    '<span class="d">'+fmtShort(l.date)+'</span>'+
+    '<span class="meta">'+(l.outreach||0)+'<span>msg</span> \u00b7 '+(l.build||0)+'<span>m</span></span>'+
+    '<span class="sh">'+(l.ship?esc(l.ship):'<span style="color:var(--faint)">\u2014</span>')+'</span></div>';
+  }).join('');
+}
+
+function gateMet(g){ return g.need.every(function(id){return roadChecks[id];}); }
+function phaseItems(p){
+  var ids=[]; if(p.items)p.items.forEach(function(i){ids.push(i.id);});
+  if(p.sections)p.sections.forEach(function(s){s.items.forEach(function(i){ids.push(i.id);});});
+  return ids;
+}
+function renderRoadmap(){
+  var cur=dayInfo().ph;
+  var wrap=document.getElementById('roadmap');
+  wrap.innerHTML=ROADMAP.map(function(p){
+    var ids=phaseItems(p);
+    var done=ids.filter(function(id){return roadChecks[id];}).length;
+    var pct=ids.length?Math.round(done/ids.length*100):0;
+    var isCur=p.phase===cur;
+    var open=isCur?'open':'';
+    var body='';
+    if(p.items){ body+='<div class="ph-section">Checklist</div>'+p.items.map(checkRow).join(''); }
+    if(p.sections){ p.sections.forEach(function(sec){ body+='<div class="ph-section">'+sec.h+'</div>'+sec.items.map(checkRow).join(''); }); }
+    if(p.warn) body+='<div class="warn">\u26a0\ufe0f '+p.warn+'</div>';
+    if(p.gate){ var met=gateMet(p.gate);
+      body+='<div class="gate"><div class="gh">\ud83d\udea6 Gate <span class="st '+(met?'met':'lock')+'">'+(met?'met':'locked')+'</span></div><div class="gt">'+p.gate.t+'</div></div>'; }
+    return '<div class="phase '+(isCur?'current ':'')+open+'" data-phase="'+p.id+'">'+
+      '<div class="ph-head"><span class="ph-num">'+p.num+'</span>'+
+      '<div><div class="ph-title">'+p.title+'</div><div class="ph-weeks">'+p.weeks+'</div></div>'+
+      '<span class="ph-pct">'+pct+'%</span>'+
+      '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></div>'+
+      '<div class="pbar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="ph-body">'+body+'</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(wrap.querySelectorAll('.phase'),function(ph){
+    ph.querySelector('.ph-head').onclick=function(){ph.classList.toggle('open');};
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll('.check'),function(c){
+    c.onclick=function(){ var id=c.dataset.id; roadChecks[id]=!roadChecks[id]; S.set(K.road,roadChecks); renderRoadmap(); };
+  });
+}
+function checkRow(it){
+  var d=roadChecks[it.id];
+  return '<div class="check '+(d?'done':'')+'" data-id="'+it.id+'"><div class="cb">'+(d?'\u2713':'')+'</div><div class="ct">'+it.t+'</div></div>';
+}
+
+function totals(){
+  return reviews.reduce(function(a,r){a.conv+=+r.conv||0;a.calls+=+r.calls||0;a.prob+=+r.prob||0;return a;},{conv:0,calls:0,prob:0});
+}
+function renderScore(){
+  var tt=totals();
+  document.getElementById('sc-conv').textContent=tt.conv;
+  document.getElementById('sc-calls').textContent=tt.calls;
+  document.getElementById('sc-prob').textContent=tt.prob;
+  document.getElementById('sc-pilots').textContent=pilots;
+  document.getElementById('sc-mrr').textContent='$'+mrr;
+  document.getElementById('mrr-sv').textContent='$'+mrr;
+
+  var last=reviews.slice(-8);
+  var chart=document.getElementById('chart');
+  if(!last.length){ chart.innerHTML='<div class="empty" style="margin:auto">No weekly reviews yet.</div>'; }
+  else{
+    var max=Math.max.apply(null,last.map(function(r){return +r.conv||0;}).concat([1]));
+    chart.innerHTML=last.map(function(r,i){return '<div class="bw"><div class="bar" style="height:'+Math.round((+r.conv||0)/max*100)+'%"></div><div class="bl">W'+(reviews.length-last.length+i+1)+'</div></div>';}).join('');
+  }
+
+  var rl=document.getElementById('revlist');
+  if(!reviews.length){ rl.innerHTML='<div class="empty">No reviews logged.</div>'; }
+  else rl.innerHTML=reviews.slice().reverse().map(function(r){
+    var good=r.verdict==='productive';
+    return '<div class="wrev"><div class="wh"><span class="dot" style="background:'+(good?'var(--green)':'var(--red)')+'"></span>'+
+      '<span class="wk">week of '+fmtShort(r.weekOf)+'</span>'+
+      '<span class="vd" style="background:'+(good?'#4ec07a22;color:var(--green)':'#e5564b22;color:var(--red)')+'">'+r.verdict+'</span></div>'+
+      '<div class="wstats">'+r.conv+' conv \u00b7 '+r.calls+' calls \u00b7 '+r.prob+' problems \u00b7 $'+(r.rev||0)+'</div>'+
+      (r.ship?'<div class="wfocus"><span>shipped:</span> '+esc(r.ship)+'</div>':'')+
+      (r.focus?'<div class="wfocus"><span>next:</span> '+esc(r.focus)+'</div>':'')+'</div>';
+  }).join('');
+}
+
+function renderPlay(){
+  document.getElementById('friction').innerHTML=FRICTION.map(function(a){return '<div class="r"><div class="c h">'+a[0]+'</div><div class="c b">'+a[1]+'</div></div>';}).join('');
+  document.getElementById('sched').innerHTML=SCHED.map(function(a){return '<div class="row"><span class="day">'+a[0]+'</span><span class="what">'+a[1]+'</span></div>';}).join('');
+  document.getElementById('traps').innerHTML=TRAPS.map(function(t){return '<li>'+t+'</li>';}).join('');
+  document.getElementById('flags').innerHTML=FLAGS.map(function(f){return '<li>'+f+'</li>';}).join('');
+  document.getElementById('rules').innerHTML=RULES.map(function(r){return '<li style="border-bottom:1px solid var(--border);padding:8px 0;font-size:12.5px;line-height:1.45;color:var(--dim)">'+r+'</li>';}).join('');
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},2000);}
+function renderAll(){renderStatus();renderToday();renderRoadmap();renderScore();renderPlay();}
+
+document.getElementById('floor-toggle').onclick=function(){
+  var t=todayLog(); if(!t){t={date:todayISO(),outreach:null,build:null,ship:'',floor:false};logs.push(t);}
+  t.floor=!t.floor; S.set(K.logs,logs); renderStatus(); renderToday();
+};
+document.getElementById('log-save').onclick=function(){
+  var t=todayLog(); if(!t){t={date:todayISO(),floor:false};logs.push(t);}
+  t.outreach=+document.getElementById('in-out').value||0;
+  t.build=+document.getElementById('in-build').value||0;
+  t.ship=document.getElementById('in-ship').value.trim();
+  if(t.outreach>0 && !t.floor) t.floor=true;
+  S.set(K.logs,logs); renderStatus(); renderToday(); toast('Logged.');
+};
+document.getElementById('onetask-save').onclick=function(){
+  var v=document.getElementById('onetask').value.trim(); if(!v)return;
+  S.set(K.task,{text:v,done:false}); document.getElementById('onetask').value=''; renderToday(); toast('Set for next session.');
+};
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-mrr]'),function(b){b.onclick=function(){
+  mrr=Math.max(0,mrr+ +b.dataset.mrr); S.set(K.mrr,mrr); renderScore();
+};});
+document.getElementById('review-save').onclick=function(){
+  var conv=+document.getElementById('r-conv').value||0;
+  var calls=+document.getElementById('r-calls').value||0;
+  var prob=+document.getElementById('r-prob').value||0;
+  var ship=document.getElementById('r-ship').value.trim();
+  var rev=+document.getElementById('r-rev').value||0;
+  var focus=document.getElementById('r-focus').value.trim();
+  var productive = conv>0 && (ship.length>0 || calls>0);
+  var verdict = productive?'productive':'not productive';
+  reviews.push({weekOf:todayISO(),conv:conv,calls:calls,prob:prob,ship:ship,rev:rev,focus:focus,verdict:verdict});
+  S.set(K.reviews,reviews);
+  var v=document.getElementById('review-verdict');
+  if(productive){
+    v.className='verdict good';
+    v.innerHTML='<b>Verdict \u2014 productive</b>'+conv+' conversations and real output. This is what a winning week looks like. Next: '+(focus?esc(focus):"set next week's #1 focus")+'.';
+  } else {
+    v.className='verdict bad';
+    var why = conv===0 ? 'Zero conversations. Outreach is the metric that moves money \u2014 this week didn\'t move it.' :
+              'Conversations happened but nothing shipped or no calls landed. Don\'t let it become an input-only week.';
+    v.innerHTML='<b>Verdict \u2014 not productive</b>'+why+' No shame, but name it honestly. Next: '+(focus?esc(focus):'one concrete outreach goal')+'.';
+  }
+  ['r-conv','r-calls','r-prob','r-ship','r-rev','r-focus'].forEach(function(id){document.getElementById(id).value='';});
+  renderScore();
+};
+
+Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(x){x.classList.remove('active');});
+  Array.prototype.forEach.call(document.querySelectorAll('.view'),function(vw){vw.classList.remove('active');});
+  b.classList.add('active');
+  document.getElementById('view-'+b.dataset.view).classList.add('active');
+  window.scrollTo(0,0);
+};});
+
+var modal=document.getElementById('modal');
+function openSheet(html){document.getElementById('sheet-body').innerHTML=html;modal.classList.add('open');}
+function closeSheet(){modal.classList.remove('open');}
+modal.onclick=function(e){if(e.target===modal)closeSheet();};
+document.getElementById('cog').onclick=function(){
+  var start=ensureStart();
+  openSheet(
+    '<h3>Settings</h3><p>Day 1 of your 90 days is <b>'+fmtShort(start)+'</b>. Week & phase are computed from it.</p>'+
+    '<button class="menu-item" id="m-start">Set Day-1 date<span class="mi-sub">Currently '+fmtShort(start)+'</span></button>'+
+    '<button class="menu-item" id="m-pilot">Adjust paid pilots<span class="mi-sub">Currently '+pilots+'</span></button>'+
+    '<button class="menu-item" id="m-export">Back up my data<span class="mi-sub">Download a JSON file \u2014 do this often on a phone</span></button>'+
+    '<button class="menu-item" id="m-import">Restore from backup<span class="mi-sub">Load a JSON file</span></button>'+
+    '<button class="menu-item danger" id="m-reset">Reset everything<span class="mi-sub">Wipes all local data</span></button>'
+  );
+  document.getElementById('m-start').onclick=function(){
+    var v=prompt('Day-1 date (YYYY-MM-DD):',start); if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v)){S.set(K.start,v);closeSheet();renderAll();toast('Day 1 set.');}
+  };
+  document.getElementById('m-pilot').onclick=function(){
+    var v=prompt('Number of paid pilots closed:',pilots); if(v!==null){pilots=Math.max(0,parseInt(v,10)||0);S.set(K.pilots,pilots);closeSheet();renderScore();toast('Updated.');}
+  };
+  document.getElementById('m-export').onclick=exportData;
+  document.getElementById('m-import').onclick=importData;
+  document.getElementById('m-reset').onclick=function(){
+    if(confirm('Wipe all data? This cannot be undone.')){Object.keys(K).forEach(function(n){localStorage.removeItem(K[n]);});location.reload();}
+  };
+};
+function exportData(){
+  var data={}; Object.keys(K).forEach(function(n){data[n]=S.get(K[n],null);});
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='scoreboard-backup-'+todayISO()+'.json'; a.click(); closeSheet(); toast('Backup downloaded.');
+}
+function importData(){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange=function(){var f=inp.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(K).forEach(function(n){if(d[n]!=null)S.set(K[n],d[n]);});location.reload();}catch(e){alert('Invalid backup file.');}};
+    r.readAsText(f);};
+  inp.click();
+}
+
+ensureStart();
+renderAll();
+setInterval(function(){ if(document.visibilityState==='visible') renderStatus(); }, 60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')renderAll();});
+</script>
+</body>
+</html>
